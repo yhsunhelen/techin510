@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIX Equipment Hub — Lab 5</title>
+    <style>
+        :root {
+            --uw-purple: #4b2e83;
+            --uw-purple-light: #6a4aa0;
+            --uw-gold: #b7a57a;
+            --purple-bg: #f0ebf8;
+            --bg: #f5f6fa;
+            --card: #ffffff;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* ── Header ── */
+        header {
+            background: linear-gradient(135deg, var(--uw-purple) 0%, #6a3dad 100%);
+            color: white; padding: 1rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(75,46,131,.35);
+        }
+        .header-brand h1 { font-size: 1.35rem; font-weight: 700; }
+        .header-brand p { font-size: 0.8rem; opacity: .75; margin-top: 2px; }
+        .header-user { background: rgba(255,255,255,.15); padding: .4rem 1rem; border-radius: 20px; font-size: .85rem; }
+
+        /* ── Nav tabs ── */
+        nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; gap: 0; }
+        .tab-btn {
+            padding: .9rem 1.4rem; border: none; background: none; cursor: pointer;
+            font-size: .9rem; font-weight: 500; color: var(--muted);
+            border-bottom: 3px solid transparent; transition: all .2s;
+        }
+        .tab-btn.active { color: var(--uw-purple); border-bottom-color: var(--uw-purple); }
+        .tab-btn:hover:not(.active) { color: var(--uw-purple); background: var(--purple-bg); }
+
+        /* ── Layout ── */
+        main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ── Callout ── */
+        .callout {
+            background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius);
+            padding: 1rem 1.25rem; font-size: .875rem; color: #1e40af; margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .callout strong { font-weight: 600; }
+
+        /* ── Stats grid ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; display: flex; align-items: center; gap: 1rem; }
+        .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .stat-card h3 { font-size: 1.75rem; font-weight: 700; line-height: 1; }
+        .stat-card p { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+
+        /* ── Section header ── */
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem; }
+        .section-header h2 { font-size: 1.1rem; font-weight: 600; }
+
+        /* ── Buttons ── */
+        .btn { padding: .5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: .875rem; font-weight: 500; transition: all .2s; white-space: nowrap; }
+        .btn-primary { background: var(--uw-purple); color: white; }
+        .btn-primary:hover { background: var(--uw-purple-light); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { opacity: .9; }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: .28rem .65rem; font-size: .78rem; }
+        .btn-group { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+        /* ── Search bar ── */
+        .search-bar { display: flex; gap: .75rem; margin-bottom: 1.5rem; }
+        .search-bar input { flex: 1; }
+
+        /* ── Form controls ── */
+        input, select, textarea {
+            width: 100%; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 8px;
+            font-size: .9rem; color: var(--text); background: white; transition: border-color .2s; font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--uw-purple); }
+        label { display: block; font-size: .85rem; font-weight: 500; margin-bottom: .3rem; }
+        .form-group { margin-bottom: .9rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+        .form-actions { display: flex; gap: .75rem; justify-content: flex-end; margin-top: 1.25rem; }
+        .monospace { font-family: 'Courier New', monospace; letter-spacing: .08em; }
+
+        /* ── Table ── */
+        .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; margin-bottom: 2rem; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        thead { background: var(--bg); border-bottom: 1px solid var(--border); }
+        th { padding: .7rem 1rem; text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+        td { padding: .8rem 1rem; border-bottom: 1px solid var(--border); font-size: .875rem; }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: var(--bg); }
+
+        /* ── Badges ── */
+        .badge { padding: .22rem .6rem; border-radius: 20px; font-size: .73rem; font-weight: 600; display: inline-block; white-space: nowrap; }
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-returned { background: #d1fae5; color: #065f46; }
+        .badge-overdue { background: #fee2e2; color: #991b1b; }
+        .badge-workshop { background: #dbeafe; color: #1e40af; }
+        .badge-guest_lecture { background: #fce7f3; color: #9d174d; }
+        .badge-career_panel { background: #d1fae5; color: #065f46; }
+        .badge-info_session { background: #fef3c7; color: #92400e; }
+        .badge-networking { background: #ede9fe; color: #5b21b6; }
+
+        /* ── Filter bar ── */
+        .filter-bar { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .filter-btn { padding: .38rem 1rem; border-radius: 20px; border: 1px solid var(--border); background: white; cursor: pointer; font-size: .85rem; transition: all .2s; color: var(--text); }
+        .filter-btn.active { background: var(--uw-purple); color: white; border-color: var(--uw-purple); }
+        .filter-btn:hover:not(.active) { background: var(--purple-bg); border-color: var(--uw-purple); }
+
+        /* ── Events grid ── */
+        .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+        .event-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: box-shadow .2s, transform .2s; }
+        .event-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.1); transform: translateY(-2px); }
+        .event-card-top { padding: 1rem 1.25rem .5rem; display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+        .event-card h3 { font-size: .95rem; font-weight: 600; }
+        .event-meta { font-size: .78rem; color: var(--muted); padding: 0 1.25rem .25rem; }
+        .event-desc { font-size: .85rem; padding: .4rem 1.25rem 1rem; line-height: 1.55; color: #374151; }
+
+        /* ── Modal ── */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 999; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: white; border-radius: 16px; padding: 1.75rem 2rem; width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+        .modal-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem; }
+        .modal-subtitle { font-size: .8rem; color: var(--muted); margin-top: -.9rem; margin-bottom: 1.1rem; }
+
+        /* ── Empty & error states ── */
+        .empty-state { background: var(--bg); border: 2px dashed var(--border); border-radius: var(--radius); padding: 2.5rem; text-align: center; color: var(--muted); font-size: .9rem; }
+        .error-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius); padding: 1.5rem; text-align: center; }
+        .error-box h3 { color: var(--danger); font-size: 1rem; margin-bottom: .5rem; }
+        .error-box p { font-size: .875rem; color: #7f1d1d; }
+
+        /* ── Toast ── */
+        .toast { position: fixed; top: 1rem; right: 1rem; padding: .85rem 1.25rem; border-radius: 10px; color: white; font-size: .875rem; z-index: 2000; transform: translateX(140%); transition: transform .3s cubic-bezier(.34,1.56,.64,1); max-width: 320px; box-shadow: 0 4px 20px rgba(0,0,0,.2); }
+        .toast.show { transform: translateX(0); }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--info); }
+
+        /* ── Pending assets list ── */
+        .asset-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: .75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .asset-item .asset-info h4 { font-size: .9rem; font-weight: 600; }
+        .asset-item .asset-info p { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+
+        /* ── Divider ── */
+        hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+        /* ── Code tag ── */
+        code { font-family: 'Courier New', monospace; font-size: .8rem; background: var(--bg); padding: .15rem .4rem; border-radius: 4px; border: 1px solid var(--border); }
+
+        /* ── Responsive ── */
+        @media (max-width: 640px) {
+            header { flex-direction: column; gap: .5rem; text-align: center; }
+            main { padding: 1rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .events-grid { grid-template-columns: 1fr; }
+            .hide-sm { display: none; }
+            .section-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header>
+    <div class="header-brand">
+        <h1>GIX Equipment Hub</h1>
+        <p>Equipment Return Tracker &amp; Events Portal — Lab 5</p>
+    </div>
+    <div class="header-user">👤 Maason Kao — IT Operations</div>
+</header>
+
+<!-- ═══════════════════ NAVIGATION ═══════════════════ -->
+<nav>
+    <button class="tab-btn active" data-tab="equipment" onclick="switchTab(this)">📦 Equipment Returns</button>
+    <button class="tab-btn" data-tab="events" onclick="switchTab(this)">📅 GIX Events</button>
+</nav>
+
+<!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+<main>
+
+    <!-- ════════ TAB: Equipment Returns (Component B) ════════ -->
+    <div id="tab-equipment" class="tab-panel active">
+
+        <!-- Build Mandate -->
+        <div class="callout">
+            <strong>Build Mandate (Component A):</strong> Based on the interview with Maason Kao, I will build an
+            <strong>Equipment Return Tracking app</strong> because the interviewee said
+            <em>"the part that feels slow is when people bring things to us — I need to check those individual checkouts in,
+            and then check for purchased items to return, then get them labeled and add to Lutalli"</em>,
+            which means the app needs to <strong>streamline the one-by-one check-in workflow, automate asset tagging,
+            and reduce manual data entry into BlueTally</strong>.
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e8e3f0">📦</div>
+                <div><h3 id="stat-total">—</h3><p>Total Checkouts</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fef3c7">⏳</div>
+                <div><h3 id="stat-pending">—</h3><p>Pending Returns</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fee2e2">🔴</div>
+                <div><h3 id="stat-overdue">—</h3><p>Overdue</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#d1fae5">✅</div>
+                <div><h3 id="stat-returned">—</h3><p>Returned Today</p></div>
+            </div>
+        </div>
+
+        <!-- Checkout Table -->
+        <div class="section-header">
+            <h2>Checkout Records</h2>
+            <div class="btn-group">
+                <button class="btn btn-outline" onclick="openModal('modal-checkin')">📋 Start Check-in Session</button>
+                <button class="btn btn-primary" onclick="openModal('modal-add-asset')">+ Add to BlueTally</button>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="eq-search" placeholder="Search by student name or item…" oninput="renderEquipment()">
+            <select id="eq-status-filter" onchange="renderEquipment()">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="overdue">Overdue</option>
+                <option value="returned">Returned</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Item</th>
+                        <th>Asset Tag</th>
+                        <th class="hide-sm">Checked Out</th>
+                        <th class="hide-sm">Due Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="eq-tbody"></tbody>
+            </table>
+        </div>
+
+        <hr>
+
+        <!-- Newly Added Assets -->
+        <div class="section-header">
+            <h2>BlueTally — Recently Added Assets</h2>
+            <span style="font-size:.8rem;color:var(--muted)">Purchased items catalogued this session</span>
+        </div>
+        <div id="assets-list"><div class="empty-state" id="no-assets">No assets added yet. Use "+ Add to BlueTally" to catalogue returned purchases.</div></div>
+    </div>
+
+    <!-- ════════ TAB: GIX Events (Component E) ════════ -->
+    <div id="tab-events" class="tab-panel">
+
+        <div class="section-header">
+            <h2>GIX Events</h2>
+            <button class="btn btn-primary" onclick="openModal('modal-add-event')">+ Add Event</button>
+        </div>
+
+        <!-- Category filter -->
+        <div class="filter-bar" id="event-filters">
+            <button class="filter-btn active" onclick="setEventFilter('all', this)">All Events</button>
+            <button class="filter-btn" onclick="setEventFilter('workshop', this)">🔧 Workshop</button>
+            <button class="filter-btn" onclick="setEventFilter('guest_lecture', this)">🎤 Guest Lecture</button>
+            <button class="filter-btn" onclick="setEventFilter('career_panel', this)">💼 Career Panel</button>
+            <button class="filter-btn" onclick="setEventFilter('info_session', this)">ℹ️ Info Session</button>
+            <button class="filter-btn" onclick="setEventFilter('networking', this)">🤝 Networking</button>
+        </div>
+
+        <!-- Events grid -->
+        <div class="events-grid" id="events-grid"></div>
+        <div class="empty-state" id="no-events" style="display:none">No events found for this category.</div>
+
+        <!-- Error state (Component E error scenario 1: DB unreachable) -->
+        <div id="events-error" style="display:none">
+            <div class="error-box">
+                <h3>⚠️ Failed to load events</h3>
+                <p>Could not reach the database. Check your connection and try again.</p>
+                <button class="btn btn-outline" style="margin-top:.9rem" onclick="renderEvents()">↺ Retry</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- Check-in Session -->
+<div class="modal-overlay" id="modal-checkin">
+    <div class="modal">
+        <p class="modal-title">📋 Check-in Session</p>
+        <p class="modal-subtitle">Select a student and confirm all returned items</p>
+        <div class="form-group">
+            <label>Student</label>
+            <select id="ci-student" onchange="renderCheckinItems()">
+                <option value="">— Select student —</option>
+            </select>
+        </div>
+        <div id="ci-items"></div>
+        <div class="form-actions">
+            <button class="btn btn-outline" onclick="closeModal('modal-checkin')">Cancel</button>
+            <button class="btn btn-success" onclick="completeCheckin()">✓ Complete Check-in</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add to BlueTally -->
+<div class="modal-overlay" id="modal-add-asset">
+    <div class="modal">
+        <p class="modal-title">+ Add Asset to BlueTally</p>
+        <p class="modal-subtitle">Catalogue a newly labelled item returned with a purchase</p>
+        <div class="form-group">
+            <label>Clean Product Name <span style="color:var(--muted);font-weight:400">(not the Amazon title)</span></label>
+            <input type="text" id="a-name" placeholder="e.g., Hollyland Lark M2 Wireless Microphone">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Asset Tag (8-digit UW)</label>
+                <input type="text" id="a-tag" class="monospace" placeholder="12345678" maxlength="8">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="a-cat">
+                    <option value="it">IT Equipment</option>
+                    <option value="makerspace">Maker Space</option>
+                    <option value="accessory">Accessory (no tag)</option>
+                    <option value="consumed">Consumed / Discard</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Location</label>
+                <select id="a-loc">
+                    <option value="IT Shop">IT Shop</option>
+                    <option value="Maker Space">Maker Space</option>
+                    <option value="Storage">Storage</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="a-status">
+                    <option value="Ready">Ready to Check Out</option>
+                    <option value="Maintenance">Needs Maintenance</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Notes <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+            <textarea id="a-notes" rows="2" placeholder="e.g., Multi-part kit — verify all components on return"></textarea>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-outline" onclick="closeModal('modal-add-asset')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitAsset()">Add to BlueTally</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Event -->
+<div class="modal-overlay" id="modal-add-event">
+    <div class="modal">
+        <p class="modal-title">+ New GIX Event</p>
+        <div class="form-group">
+            <label>Event Title</label>
+            <input type="text" id="ev-title" placeholder="e.g., AI in Healthcare Workshop">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Category</label>
+                <select id="ev-cat">
+                    <option value="workshop">Workshop</option>
+                    <option value="guest_lecture">Guest Lecture</option>
+                    <option value="career_panel">Career Panel</option>
+                    <option value="info_session">Info Session</option>
+                    <option value="networking">Networking</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="ev-date">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Time</label>
+                <input type="time" id="ev-time" value="14:00">
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="ev-loc" placeholder="e.g., GIX Atrium">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="ev-desc" rows="3" placeholder="Brief description…"></textarea>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-outline" onclick="closeModal('modal-add-event')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitEvent()">Save Event</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+// ────────────────────────────────────────────────────
+// DATA LAYER  —  localStorage simulates Supabase
+//
+// In production, replace each mock* call with:
+//   import { createClient } from '@supabase/supabase-js'
+//   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,
+//                                  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+//
+// Read:   const { data, error } = await supabase.from('TABLE').select('*')
+// Insert: const { data, error } = await supabase.from('TABLE').insert([row])
+// Update: const { data, error } = await supabase.from('TABLE').update(patch).eq('id', id)
+// ────────────────────────────────────────────────────
+
+const DB = {
+    get: (table) => JSON.parse(localStorage.getItem('gix5_' + table) || 'null'),
+    set: (table, rows) => localStorage.setItem('gix5_' + table, JSON.stringify(rows)),
+    insert: (table, row) => { const rows = DB.get(table) || []; rows.push(row); DB.set(table, rows); },
+    update: (table, id, patch) => {
+        const rows = DB.get(table) || [];
+        const i = rows.findIndex(r => r.id === id);
+        if (i !== -1) { rows[i] = { ...rows[i], ...patch }; DB.set(table, rows); }
+    }
+};
+
+// ─── Assertion helper (Component D / E) ───────────────
+function assert(cond, msg) { if (!cond) throw new Error('AssertionError: ' + msg); }
+
+// ─── Date helpers ─────────────────────────────────────
+const TODAY = new Date().toISOString().slice(0, 10);
+const ago = (d) => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+const fwd = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+function fmtDate(s) {
+    if (!s) return '—';
+    return new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+function fmtTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':').map(Number);
+    return `${h > 12 ? h - 12 : h || 12}:${String(m).padStart(2,'0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+// ─── Seed data ────────────────────────────────────────
+const SEED_CHECKOUTS = [
+    { id:'co1', student:'Alex Chen',   item:'Sony A7III Camera Kit',              asset_tag:'10234567', out:ago(7), due:TODAY,   status:'pending',  notes:'Multi-part — verify lenses, battery, charger' },
+    { id:'co2', student:'Alex Chen',   item:'Rode VideoMic Pro',                  asset_tag:'10234568', out:ago(7), due:TODAY,   status:'pending',  notes:'' },
+    { id:'co3', student:'Jordan Park', item:'Dell XPS 15 Laptop',                 asset_tag:'10198342', out:ago(1), due:fwd(2),  status:'pending',  notes:'' },
+    { id:'co4', student:'Jordan Park', item:'USB-C Docking Station',              asset_tag:'10198343', out:ago(1), due:fwd(2),  status:'pending',  notes:'' },
+    { id:'co5', student:'Mia Torres',  item:'Hollyland Lark M2 Wireless Mic',     asset_tag:'10312009', out:ago(9), due:ago(2),  status:'overdue',  notes:'' },
+    { id:'co6', student:'Sam Lee',     item:'Oculus Quest 2 VR Headset',          asset_tag:'10287654', out:ago(8), due:ago(1),  status:'overdue',  notes:'Includes controllers and charging cable' },
+    { id:'co7', student:'Chris Wang',  item:'MacBook Pro 16"',                    asset_tag:'10145678', out:ago(5), due:TODAY,   status:'returned', notes:'' },
+    { id:'co8', student:'Priya Nair',  item:'Arduino Mega Starter Kit',           asset_tag:'10399001', out:ago(3), due:fwd(4),  status:'pending',  notes:'' },
+];
+
+const SEED_EVENTS = [
+    { id:'ev1', title:'Intro to Supabase & Next.js',           category:'workshop',      date:'2026-05-10', time:'14:00', loc:'GIX Room 301',     desc:'Hands-on lab building a full-stack app with Supabase and Next.js. Bring your laptop!' },
+    { id:'ev2', title:'Tech for Social Good — Speaker Series', category:'guest_lecture', date:'2026-05-12', time:'16:30', loc:'GIX Atrium',        desc:'Industry leader from Microsoft shares insights on building technology with positive impact.' },
+    { id:'ev3', title:'Amazon & Microsoft Career Panel',        category:'career_panel',  date:'2026-05-15', time:'17:00', loc:'GIX Auditorium',    desc:'Recruiting managers answer questions about internship and full-time roles.' },
+    { id:'ev4', title:'Global Innovation Challenge Info',       category:'info_session',  date:'2026-05-08', time:'12:00', loc:'GIX Room 202',      desc:'Learn about the annual GIC — prize pool, team formation, and how to apply.' },
+    { id:'ev5', title:'End-of-Quarter Networking Social',       category:'networking',    date:'2026-05-20', time:'18:00', loc:'GIX Rooftop',       desc:'Connect with classmates, faculty, and alumni over food and drinks. All welcome.' },
+    { id:'ev6', title:'Rapid Prototyping with Arduino',         category:'workshop',      date:'2026-05-17', time:'10:00', loc:'Maker Space',        desc:'Learn Arduino basics with provided components. Great for beginners and advanced makers.' },
+    { id:'ev7', title:'Design Thinking for Product Managers',   category:'workshop',      date:'2026-05-19', time:'13:00', loc:'GIX Room 101',      desc:'Interactive workshop applying design thinking to real product management challenges.' },
+    { id:'ev8', title:'UX Research Methods Deep Dive',          category:'guest_lecture', date:'2026-05-22', time:'15:00', loc:'GIX Room 301',      desc:'Google UX researcher walks through ethnographic research, usability testing, and synthesis.' },
+];
+
+function seedIfEmpty() {
+    if (!DB.get('checkouts')) DB.set('checkouts', SEED_CHECKOUTS);
+    if (!DB.get('events'))    DB.set('events',    SEED_EVENTS);
+    if (!DB.get('assets'))    DB.set('assets',    []);
+}
+
+// ════════════════════════════════════════════════════
+// EQUIPMENT TRACKER
+// ════════════════════════════════════════════════════
+
+function loadEquipment() {
+    try {
+        const rows = DB.get('checkouts') || [];
+
+        // ── Assert: API contract check (Component D) ──
+        // In production these run against the Supabase response
+        assert(Array.isArray(rows), 'checkouts must be an array');
+        rows.forEach(r => assert(r.id && r.student && r.item && r.status,
+            'checkout row missing required fields: ' + JSON.stringify(r)));
+
+        renderEquipment(rows);
+        renderStats(rows);
+        populateCheckinStudents(rows);
+        renderAssets();
+    } catch (err) {
+        toast('Failed to load equipment: ' + err.message, 'error');
+        console.error(err);
+    }
+}
+
+function renderEquipment(rows) {
+    if (!rows) rows = DB.get('checkouts') || [];
+    const q       = document.getElementById('eq-search').value.toLowerCase();
+    const sf      = document.getElementById('eq-status-filter').value;
+    const tbody   = document.getElementById('eq-tbody');
+
+    const filtered = rows.filter(r => {
+        const matchQ = !q || r.student.toLowerCase().includes(q) || r.item.toLowerCase().includes(q);
+        const matchS = sf === 'all' || r.status === sf;
+        return matchQ && matchS;
+    });
+
+    if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No items match this filter.</td></tr>';
+        return;
+    }
+
+    const badgeMap = {
+        pending:  '<span class="badge badge-pending">⏳ Pending</span>',
+        overdue:  '<span class="badge badge-overdue">🔴 Overdue</span>',
+        returned: '<span class="badge badge-returned">✓ Returned</span>',
+    };
+
+    tbody.innerHTML = filtered.map(r => `
+        <tr>
+            <td><strong>${r.student}</strong></td>
+            <td>${r.item}${r.notes ? ` <span style="font-size:.75rem;color:var(--warning)" title="${r.notes}">⚠️</span>` : ''}</td>
+            <td><code>${r.asset_tag || '—'}</code></td>
+            <td class="hide-sm" style="color:var(--muted)">${fmtDate(r.out)}</td>
+            <td class="hide-sm" style="color:${r.status==='overdue'?'var(--danger)':'inherit'}">${fmtDate(r.due)}</td>
+            <td>${badgeMap[r.status] ?? r.status}</td>
+            <td>${r.status !== 'returned'
+                ? `<button class="btn btn-sm btn-success" onclick="checkInOne('${r.id}')">Check In</button>`
+                : `<span style="color:var(--success);font-size:.8rem">✓ Done</span>`}
+            </td>
+        </tr>`).join('');
+}
+
+function renderStats(rows) {
+    document.getElementById('stat-total').textContent    = rows.length;
+    document.getElementById('stat-pending').textContent  = rows.filter(r => r.status === 'pending').length;
+    document.getElementById('stat-overdue').textContent  = rows.filter(r => r.status === 'overdue').length;
+    document.getElementById('stat-returned').textContent = rows.filter(r => r.status === 'returned').length;
+}
+
+function checkInOne(id) {
+    // In production: await supabase.from('equipment_checkouts').update({ status:'returned', returned_at: new Date() }).eq('id', id)
+    DB.update('checkouts', id, { status: 'returned' });
+    loadEquipment();
+    toast('Item checked in!', 'success');
+}
+
+// ─── Check-in Session ─────────────────────────────────
+function populateCheckinStudents(rows) {
+    const sel = document.getElementById('ci-student');
+    const students = [...new Set(rows.filter(r => r.status !== 'returned').map(r => r.student))];
+    sel.innerHTML = '<option value="">— Select student —</option>' +
+        students.map(s => `<option>${s}</option>`).join('');
+    document.getElementById('ci-items').innerHTML = '';
+}
+
+function renderCheckinItems() {
+    const student = document.getElementById('ci-student').value;
+    const rows = (DB.get('checkouts') || []).filter(r => r.student === student && r.status !== 'returned');
+    const container = document.getElementById('ci-items');
+    if (!student || !rows.length) { container.innerHTML = ''; return; }
+    container.innerHTML = `<p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem">Items attributed to <strong>${student}</strong>:</p>` +
+        rows.map(r => `
+            <label style="display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border:1px solid var(--border);border-radius:8px;margin-bottom:.4rem;cursor:pointer;font-size:.875rem">
+                <input type="checkbox" value="${r.id}" checked style="width:auto;cursor:pointer">
+                ${r.item} <code>${r.asset_tag}</code>
+                ${r.notes ? `<em style="font-size:.75rem;color:var(--warning);margin-left:auto">${r.notes}</em>` : ''}
+            </label>`).join('');
+}
+
+function completeCheckin() {
+    const student = document.getElementById('ci-student').value;
+    if (!student) { toast('Please select a student', 'error'); return; }
+    const checked = [...document.querySelectorAll('#ci-items input:checked')];
+    if (!checked.length) { toast('No items selected', 'error'); return; }
+    checked.forEach(cb => DB.update('checkouts', cb.value, { status: 'returned' }));
+    closeModal('modal-checkin');
+    loadEquipment();
+    toast(`✓ Checked in ${checked.length} item(s) from ${student}`, 'success');
+}
+
+// ─── Add Asset to BlueTally ────────────────────────────
+function submitAsset() {
+    const name = document.getElementById('a-name').value.trim();
+    const tag  = document.getElementById('a-tag').value.trim();
+    const cat  = document.getElementById('a-cat').value;
+
+    // Validation / input error scenario (Component D test case 2)
+    if (!name) { toast('Product name is required', 'error'); return; }
+    if (!['accessory','consumed'].includes(cat) && !/^\d{8}$/.test(tag)) {
+        toast('Asset tag must be exactly 8 digits', 'error'); return;
+    }
+
+    const asset = {
+        id: 'ast_' + Date.now(),
+        name, tag: tag || null, cat,
+        loc: document.getElementById('a-loc').value,
+        status: document.getElementById('a-status').value,
+        notes: document.getElementById('a-notes').value.trim(),
+        added: TODAY
+    };
+
+    // In production: const { data, error } = await supabase.from('assets').insert([asset])
+    //                if (error) throw new Error(error.message)
+    DB.insert('assets', asset);
+
+    closeModal('modal-add-asset');
+    ['a-name','a-tag','a-notes'].forEach(id => document.getElementById(id).value = '');
+    loadEquipment();
+    toast(`✓ "${name}" added to BlueTally!`, 'success');
+}
+
+function renderAssets() {
+    const assets = DB.get('assets') || [];
+    const container = document.getElementById('assets-list');
+    const empty = document.getElementById('no-assets');
+
+    if (!assets.length) { empty.style.display = 'block'; container.innerHTML = ''; container.appendChild(empty); return; }
+    empty.style.display = 'none';
+
+    const catLabel = { it:'IT Equipment', makerspace:'Maker Space', accessory:'Accessory', consumed:'Consumed' };
+
+    container.innerHTML = assets.slice().reverse().map(a => `
+        <div class="asset-item">
+            <div class="asset-info">
+                <h4>${a.name}</h4>
+                <p>${catLabel[a.cat] ?? a.cat} · ${a.loc} · ${a.status}${a.tag ? ` · Tag: <code>${a.tag}</code>` : ''}</p>
+            </div>
+            <span class="badge badge-returned">✓ In BlueTally</span>
+        </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════
+// EVENTS  (Component E)
+// ════════════════════════════════════════════════════
+
+let activeEventFilter = 'all';
+
+function renderEvents() {
+    try {
+        const events = DB.get('events') || [];
+
+        // ── Assert: Supabase events pipeline (Component E asserts) ──
+        assert(Array.isArray(events), 'events response must be an array');
+        events.forEach(e => assert(
+            e.id && e.title && e.category && e.date,
+            'event missing required fields: ' + JSON.stringify(e)
+        ));
+
+        const grid    = document.getElementById('events-grid');
+        const noEvt   = document.getElementById('no-events');
+        const errBox  = document.getElementById('events-error');
+
+        errBox.style.display = 'none';
+        grid.style.display   = 'grid';
+
+        const filtered = activeEventFilter === 'all'
+            ? events
+            : events.filter(e => e.category === activeEventFilter);
+
+        if (!filtered.length) {
+            grid.innerHTML = '';
+            noEvt.style.display = 'block';
+            return;
+        }
+        noEvt.style.display = 'none';
+
+        const catLabel = {
+            workshop:'🔧 Workshop', guest_lecture:'🎤 Guest Lecture',
+            career_panel:'💼 Career Panel', info_session:'ℹ️ Info Session', networking:'🤝 Networking'
+        };
+
+        grid.innerHTML = [...filtered]
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .map(e => `
+                <div class="event-card">
+                    <div class="event-card-top">
+                        <h3>${e.title}</h3>
+                        <span class="badge badge-${e.category}" style="flex-shrink:0">${catLabel[e.category] ?? e.category}</span>
+                    </div>
+                    <div class="event-meta">📅 ${fmtDate(e.date)} at ${fmtTime(e.time)} &nbsp;|&nbsp; 📍 ${e.loc}</div>
+                    <div class="event-desc">${e.desc}</div>
+                </div>`).join('');
+
+    } catch (err) {
+        if (err.message.startsWith('AssertionError')) {
+            // Component E error scenario 2: malformed data from DB
+            toast('Data format error: ' + err.message, 'error');
+            console.error(err);
+        } else {
+            // Component E error scenario 1: DB unreachable
+            document.getElementById('events-error').style.display = 'block';
+            document.getElementById('events-grid').style.display  = 'none';
+        }
+    }
+}
+
+function setEventFilter(cat, btn) {
+    activeEventFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEvents();
+}
+
+function submitEvent() {
+    const title = document.getElementById('ev-title').value.trim();
+    const date  = document.getElementById('ev-date').value;
+    const loc   = document.getElementById('ev-loc').value.trim();
+
+    // Validation (Component E error scenario 3: missing required fields)
+    if (!title) { toast('Event title is required', 'error'); return; }
+    if (!date)  { toast('Event date is required',  'error'); return; }
+    if (!loc)   { toast('Location is required',    'error'); return; }
+
+    const event = {
+        id: 'ev_' + Date.now(),
+        title,
+        category: document.getElementById('ev-cat').value,
+        date,
+        time: document.getElementById('ev-time').value,
+        loc,
+        desc: document.getElementById('ev-desc').value.trim()
+    };
+
+    // In production: const { data, error } = await supabase.from('events').insert([event])
+    //                if (error) throw new Error(error.message)
+    DB.insert('events', event);
+
+    closeModal('modal-add-event');
+    ['ev-title','ev-date','ev-loc','ev-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ev-time').value = '14:00';
+
+    renderEvents();
+    toast(`✓ Event "${title}" added!`, 'success');
+}
+
+// ════════════════════════════════════════════════════
+// UI UTILITIES
+// ════════════════════════════════════════════════════
+
+function switchTab(btn) {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(o =>
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); })
+);
+
+let toastTimer;
+function toast(msg, type = 'info') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast ${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ─── Set default event date to today ──────────────────
+document.getElementById('ev-date').value = TODAY;
+
+// ─── Bootstrap ────────────────────────────────────────
+seedIfEmpty();
+loadEquipment();
+renderEvents();
+</script>
+</body>
+</html>
